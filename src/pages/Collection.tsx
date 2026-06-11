@@ -17,6 +17,10 @@ import {
   FileSpreadsheet,
   Contact2,
   Share2,
+  Map,
+  Sparkles,
+  Gift,
+  TrendingUp,
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { useAppStore } from '@/store';
@@ -76,6 +80,16 @@ export default function Collection() {
   const addTag = useAppStore(s => s.addTag);
   const addExportRecord = useAppStore(s => s.addExportRecord);
   const currentEvent = useAppStore(s => s.currentEvent);
+  const gameStats = useAppStore(s => s.gameStats);
+  const canOpenBox = useAppStore(s => s.canOpenBox);
+  const leaderboard = useAppStore(s => s.leaderboard);
+  const user = useAppStore(s => s.user);
+
+  const totalValue = gameStats?.totalValue || 0;
+  const boxOpened = gameStats?.boxOpened || 0;
+  const boxProgress = Math.min(((totalValue - boxOpened * 100) / 100) * 100, 100);
+  const myRank = leaderboard.total.find(r => r.userId === user?.id);
+  const prevRank = myRank ? myRank.rank + 5 : 20;
 
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState('all');
@@ -463,6 +477,52 @@ export default function Collection() {
 
         {!selectMode && (
           <>
+            <motion.button
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+              onClick={() => navigate('/territory')}
+              className="mx-4 mb-3 p-3 rounded-xl bg-gradient-to-r from-navy-800 via-navy-700 to-navy-800 flex items-center gap-3 overflow-hidden relative"
+            >
+              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-champagne-500 to-yellow-500 flex items-center justify-center shrink-0">
+                <Map size={18} className="text-white" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-white font-semibold text-sm">人脉拓荒赛</span>
+                  {myRank && (
+                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-champagne-500/30 text-champagne-300 font-bold">
+                      #{myRank.rank}
+                    </span>
+                  )}
+                  {myRank && (
+                    <span className="flex items-center gap-0.5 text-[9px] text-green-400 font-medium">
+                      <TrendingUp size={9} />
+                      ↑{prevRank - myRank.rank}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-1 mt-1">
+                  <Sparkles size={9} className="text-champagne-400" />
+                  <span className="text-champagne-300 text-[11px] font-bold tabular-nums">{totalValue}</span>
+                  <span className="text-navy-400 text-[9px]">分</span>
+                  <span className="text-navy-500 mx-1">·</span>
+                  <Gift size={9} className={canOpenBox ? 'text-champagne-400 animate-pulse' : 'text-navy-400'} />
+                  <span className={`text-[11px] ${canOpenBox ? 'text-champagne-300 font-bold' : 'text-navy-400'}`}>
+                    {canOpenBox ? '盲盒可开启!' : `${Math.max(0, (boxOpened + 1) * 100 - totalValue)} / 100`}
+                  </span>
+                </div>
+              </div>
+              <div className="w-1 h-8 rounded-full bg-navy-700/50 overflow-hidden shrink-0">
+                <motion.div
+                  initial={{ height: 0 }}
+                  animate={{ height: `${boxProgress}%` }}
+                  transition={{ duration: 0.5 }}
+                  className={`w-full rounded-full ${canOpenBox ? 'bg-gradient-to-t from-champagne-400 to-yellow-400 animate-pulse' : 'bg-gradient-to-t from-champagne-500 to-yellow-500'}`}
+                />
+              </div>
+            </motion.button>
+
             <div className="px-4 pb-3">
               <div className="relative">
                 <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />

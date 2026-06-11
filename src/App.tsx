@@ -14,6 +14,9 @@ import Discover from "@/pages/Discover";
 import Profile from "@/pages/Profile";
 import Team from "@/pages/Team";
 import EditCard from "@/pages/EditCard";
+import TerritoryMap from "@/pages/TerritoryMap";
+import Leaderboard from "@/pages/Leaderboard";
+import BlindBox from "@/pages/BlindBox";
 
 export default function App() {
   const init = useAppStore(s => s.init);
@@ -51,6 +54,9 @@ export default function App() {
         <Route path="/exchange-success" element={<ExchangeSuccess />} />
         <Route path="/team" element={<Team />} />
         <Route path="/edit-card" element={<EditCard />} />
+        <Route path="/territory" element={<TerritoryMap />} />
+        <Route path="/leaderboard" element={<Leaderboard />} />
+        <Route path="/blindbox" element={<BlindBox />} />
       </Routes>
     </Router>
   );

@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { UserProfile, BusinessCard, Tag, VoiceNote, ScenePhoto, FollowUpRecord, Team, TeamMember, ExportRecord } from './types';
+import type { UserProfile, BusinessCard, Tag, VoiceNote, ScenePhoto, FollowUpRecord, Team, TeamMember, ExportRecord, Territory, InventoryItem, BlindBoxRecord, GameStats, ChallengeRecord } from './types';
 
 class CardExchangeDB extends Dexie {
   users!: Table<UserProfile>;
@@ -11,10 +11,15 @@ class CardExchangeDB extends Dexie {
   teams!: Table<Team>;
   teamMembers!: Table<TeamMember>;
   exportRecords!: Table<ExportRecord>;
+  territories!: Table<Territory>;
+  inventoryItems!: Table<InventoryItem>;
+  blindBoxRecords!: Table<BlindBoxRecord>;
+  gameStats!: Table<GameStats>;
+  challengeRecords!: Table<ChallengeRecord>;
 
   constructor() {
     super('CardExchangeDB');
-    this.version(1).stores({
+    this.version(2).stores({
       users: 'id, name, company',
       cards: 'id, userId, name, company, title, exchangeTime, exchangeEvent, teamId, isShared, importance',
       tags: 'id, cardId, name, color',
@@ -24,6 +29,11 @@ class CardExchangeDB extends Dexie {
       teams: 'id, creatorId, name',
       teamMembers: 'id, teamId, userId, role',
       exportRecords: 'id, createdAt',
+      territories: 'id, userId, zoneId, level, updatedAt',
+      inventoryItems: 'id, userId, itemId, used, expiresAt, obtainedAt',
+      blindBoxRecords: 'id, userId, openedAt',
+      gameStats: 'userId, totalValue, territoryCount, exchangeCount, comboToday, maxCombo',
+      challengeRecords: 'id, challengerId, defenderId, zoneId, status, createdAt',
     });
   }
 }
