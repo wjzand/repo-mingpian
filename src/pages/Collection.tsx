@@ -86,6 +86,7 @@ export default function Collection() {
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [showBatchTagMenu, setShowBatchTagMenu] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [fromExportSelect, setFromExportSelect] = useState(false);
 
   const getTagsForCard = (cardId: string) => tags.filter(t => t.cardId === cardId);
 
@@ -201,6 +202,7 @@ export default function Collection() {
   const exitSelectMode = () => {
     setSelectMode(false);
     setSelectedIds(new Set());
+    setFromExportSelect(false);
   };
 
   const exportToExcel = (cardsToExport: BusinessCard[]) => {
@@ -397,7 +399,9 @@ export default function Collection() {
               >
                 <X size={20} className="text-navy-500" />
               </button>
-              <h1 className="text-lg font-bold text-navy-500">已选 {selectedIds.size} 张</h1>
+              <h1 className="text-lg font-bold text-navy-500">
+                {fromExportSelect ? '选择要导出的名片' : `已选 ${selectedIds.size} 张`}
+              </h1>
               <button
                 onClick={selectAll}
                 className="text-sm text-champagne-600 font-medium"
@@ -442,6 +446,7 @@ export default function Collection() {
                         onClick={() => {
                           setShowExportMenu(false);
                           setSelectMode(true);
+                          setFromExportSelect(true);
                         }}
                         className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-navy-500 hover:bg-gray-50 transition-colors"
                       >
@@ -583,75 +588,105 @@ export default function Collection() {
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}
             className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 bottom-safe z-50"
           >
-            <div className="flex items-center justify-around h-16">
-              <div className="relative">
+            {fromExportSelect ? (
+              <div className="px-4 py-3 space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm text-navy-500 font-medium">已选择 {selectedIds.size} 张名片</p>
+                  <button
+                    onClick={exitSelectMode}
+                    className="text-xs text-gray-400"
+                  >
+                    取消
+                  </button>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => exportToExcel(selectedCards)}
+                    className="flex-1 py-3 rounded-xl bg-green-500 text-white text-sm font-medium flex items-center justify-center gap-2 active:bg-green-600 transition-colors"
+                  >
+                    <FileSpreadsheet size={16} />
+                    导出 Excel
+                  </button>
+                  <button
+                    onClick={() => exportToVCard(selectedCards)}
+                    className="flex-1 py-3 rounded-xl bg-blue-500 text-white text-sm font-medium flex items-center justify-center gap-2 active:bg-blue-600 transition-colors"
+                  >
+                    <Contact2 size={16} />
+                    导出通讯录
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center justify-around h-16">
+                <div className="relative">
+                  <button
+                    onClick={() => setShowBatchTagMenu(!showBatchTagMenu)}
+                    className="flex flex-col items-center gap-0.5"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-champagne-50 flex items-center justify-center">
+                      <Tag size={18} className="text-champagne-600" />
+                    </div>
+                    <span className="text-[10px] text-navy-500 font-medium">添加标签</span>
+                  </button>
+                  <AnimatePresence>
+                    {showBatchTagMenu && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 10 }}
+                        className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-white rounded-xl shadow-card p-3 w-64"
+                      >
+                        <div className="grid grid-cols-2 gap-2">
+                          {PRESET_TAGS.map(preset => (
+                            <button
+                              key={preset.name}
+                              onClick={() => handleBatchAddTag(preset)}
+                              className="flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium bg-navy-50 text-navy-500 active:bg-navy-100 transition-colors"
+                            >
+                              <span
+                                className="w-2.5 h-2.5 rounded-full shrink-0"
+                                style={{ backgroundColor: preset.color }}
+                              />
+                              <span className="truncate">{preset.name}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
                 <button
-                  onClick={() => setShowBatchTagMenu(!showBatchTagMenu)}
+                  onClick={() => exportToExcel(selectedCards)}
                   className="flex flex-col items-center gap-0.5"
                 >
-                  <div className="w-10 h-10 rounded-full bg-champagne-50 flex items-center justify-center">
-                    <Tag size={18} className="text-champagne-600" />
+                  <div className="w-10 h-10 rounded-full bg-green-50 flex items-center justify-center">
+                    <FileSpreadsheet size={18} className="text-green-600" />
                   </div>
-                  <span className="text-[10px] text-navy-500 font-medium">添加标签</span>
+                  <span className="text-[10px] text-navy-500 font-medium">导出Excel</span>
                 </button>
-                <AnimatePresence>
-                  {showBatchTagMenu && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 10 }}
-                      className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-white rounded-xl shadow-card p-3 w-64"
-                    >
-                      <div className="grid grid-cols-2 gap-2">
-                        {PRESET_TAGS.map(preset => (
-                          <button
-                            key={preset.name}
-                            onClick={() => handleBatchAddTag(preset)}
-                            className="flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium bg-navy-50 text-navy-500 active:bg-navy-100 transition-colors"
-                          >
-                            <span
-                              className="w-2.5 h-2.5 rounded-full shrink-0"
-                              style={{ backgroundColor: preset.color }}
-                            />
-                            <span className="truncate">{preset.name}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+
+                <button
+                  onClick={() => exportToVCard(selectedCards)}
+                  className="flex flex-col items-center gap-0.5"
+                >
+                  <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center">
+                    <Contact2 size={18} className="text-blue-600" />
+                  </div>
+                  <span className="text-[10px] text-navy-500 font-medium">导出通讯录</span>
+                </button>
+
+                <button
+                  onClick={() => setShowDeleteConfirm(true)}
+                  className="flex flex-col items-center gap-0.5"
+                >
+                  <div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center">
+                    <Trash2 size={18} className="text-red-500" />
+                  </div>
+                  <span className="text-[10px] text-red-500 font-medium">删除</span>
+                </button>
               </div>
-
-              <button
-                onClick={() => exportToExcel(selectedCards)}
-                className="flex flex-col items-center gap-0.5"
-              >
-                <div className="w-10 h-10 rounded-full bg-green-50 flex items-center justify-center">
-                  <FileSpreadsheet size={18} className="text-green-600" />
-                </div>
-                <span className="text-[10px] text-navy-500 font-medium">导出Excel</span>
-              </button>
-
-              <button
-                onClick={() => exportToVCard(selectedCards)}
-                className="flex flex-col items-center gap-0.5"
-              >
-                <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center">
-                  <Contact2 size={18} className="text-blue-600" />
-                </div>
-                <span className="text-[10px] text-navy-500 font-medium">导出通讯录</span>
-              </button>
-
-              <button
-                onClick={() => setShowDeleteConfirm(true)}
-                className="flex flex-col items-center gap-0.5"
-              >
-                <div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center">
-                  <Trash2 size={18} className="text-red-500" />
-                </div>
-                <span className="text-[10px] text-red-500 font-medium">删除</span>
-              </button>
-            </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

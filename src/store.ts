@@ -45,7 +45,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const user = users[0] || null;
     const cards = await db.cards.orderBy('exchangeTime').reverse().toArray();
     const tags = await db.tags.toArray();
-    const followUps = await db.followUps.orderBy('remindAt').toArray();
+    const followUps = await db.followUps.orderBy('createdAt').reverse().toArray();
     const exportRecords = await db.exportRecords.orderBy('createdAt').reverse().toArray();
 
     const today = new Date();
@@ -121,7 +121,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   refreshFollowUps: async () => {
-    const followUps = await db.followUps.orderBy('remindAt').toArray();
+    const followUps = await db.followUps.orderBy('createdAt').reverse().toArray();
     set({ followUps });
   },
 

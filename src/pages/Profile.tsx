@@ -220,7 +220,7 @@ export default function Profile() {
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
               onClick={e => e.stopPropagation()}
-              className="w-full bg-white rounded-t-3xl max-h-[70vh] flex flex-col"
+              className="w-full bg-white rounded-t-3xl max-h-[75vh] flex flex-col bottom-safe"
             >
               <div className="flex items-center justify-between px-5 py-4 border-b border-gray-50">
                 <h3 className="text-base font-semibold text-navy-500">导出记录</h3>
@@ -231,7 +231,7 @@ export default function Profile() {
                   <X size={20} className="text-navy-500" />
                 </button>
               </div>
-              <div className="flex-1 overflow-y-auto px-5 py-3 space-y-2">
+              <div className="flex-1 overflow-y-auto px-5 py-3 pb-8 space-y-2">
                 {exportRecords.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-16">
                     <FileDown size={40} className="text-gray-300 mb-3" />
@@ -293,7 +293,7 @@ export default function Profile() {
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
               onClick={e => e.stopPropagation()}
-              className="w-full bg-white rounded-t-3xl"
+              className="w-full bg-white rounded-t-3xl bottom-safe"
             >
               <div className="flex items-center justify-between px-5 py-4 border-b border-gray-50">
                 <h3 className="text-base font-semibold text-navy-500">选择名片主题</h3>
@@ -304,7 +304,7 @@ export default function Profile() {
                   <X size={20} className="text-navy-500" />
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-3 p-5">
+              <div className="grid grid-cols-2 gap-3 p-5 pb-8">
                 {CARD_TEMPLATES.map(template => (
                   <motion.button
                     key={template.id}
@@ -342,7 +342,7 @@ export default function Profile() {
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
               onClick={e => e.stopPropagation()}
-              className="w-full bg-white rounded-t-3xl"
+              className="w-full bg-white rounded-t-3xl bottom-safe"
             >
               <div className="flex items-center justify-between px-5 py-4 border-b border-gray-50">
                 <h3 className="text-base font-semibold text-navy-500">名片可见权限</h3>
@@ -353,7 +353,7 @@ export default function Profile() {
                   <X size={20} className="text-navy-500" />
                 </button>
               </div>
-              <div className="p-5 space-y-4">
+              <div className="p-5 pb-8 space-y-4">
                 {[
                   { key: 'phoneVisible', label: '手机号可见' },
                   { key: 'wechatVisible', label: '微信号可见' },

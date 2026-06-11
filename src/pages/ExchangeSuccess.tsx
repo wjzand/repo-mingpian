@@ -56,11 +56,17 @@ export default function ExchangeSuccess() {
   const method = (searchParams.get('method') as 'scan' | 'qrcode' | 'radar' | 'nfc') || 'scan';
   const [showSuccess, setShowSuccess] = useState(false);
   const [cardSaved, setCardSaved] = useState(false);
+  const [savedCardId, setSavedCardId] = useState<string | null>(null);
 
   useEffect(() => {
     const saveCard = async () => {
       const existingCard = cards.find(c => c.name === otherName);
-      if (existingCard || cardSaved) return;
+      if (existingCard) {
+        setSavedCardId(existingCard.id);
+        setCardSaved(true);
+        return;
+      }
+      if (cardSaved) return;
 
       const mockData = MOCK_CARDS[otherName] || {
         name: otherName,
@@ -92,6 +98,7 @@ export default function ExchangeSuccess() {
       };
 
       await addCard(newCard);
+      setSavedCardId(newCard.id);
       setCardSaved(true);
     };
 
@@ -172,7 +179,8 @@ export default function ExchangeSuccess() {
                 return (
                   <button
                     key={action.label}
-                    className="flex flex-col items-center gap-2"
+                    onClick={() => savedCardId && navigate(`/card/${savedCardId}`)}
+                    className="flex flex-col items-center gap-2 active:opacity-70 transition-opacity"
                   >
                     <div className="w-12 h-12 rounded-full bg-champagne-50 flex items-center justify-center">
                       <Icon size={20} className="text-champagne-600" />
